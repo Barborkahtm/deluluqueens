@@ -1,0 +1,1703 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>deluluqueens 👑 | Horská nástěnka manifestací</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Cormorant Garamond (editorial nadpisy), Plus Jakarta Sans (moderní UI), Caveat (ručně psaný text na Polaroidy) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --font-serif: 'Cormorant Garamond', Georgia, serif;
+      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-hand: 'Caveat', cursive;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: var(--font-sans);
+      background-color: #161026;
+      color: #fff;
+      user-select: none;
+    }
+
+    .font-editorial {
+      font-family: var(--font-serif);
+    }
+
+    .font-handwriting {
+      font-family: var(--font-hand);
+    }
+
+    /* Snová soumraková obloha a hory */
+    .mountain-sky {
+      background: linear-gradient(
+        180deg,
+        #0f0c24 0%,
+        #1e1640 24%,
+        #3b2459 48%,
+        #7c3f68 68%,
+        #c86d78 83%,
+        #f2a988 94%,
+        #fce1b6 100%
+      );
+      transition: background 0.8s ease;
+    }
+
+    /* Slavnostní zlatavá horská atmosféra pro nástěnku Trululu */
+    .mountain-sky.trululu-theme {
+      background: linear-gradient(
+        180deg,
+        #1a1030 0%,
+        #3b1d54 22%,
+        #7a355c 45%,
+        #c96a5b 66%,
+        #f2aa68 83%,
+        #ffe09e 94%,
+        #fff4cf 100%
+      );
+    }
+
+    /* Jemné hvězdičky a třpytky na obloze */
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.25; transform: scale(0.9); }
+      50% { opacity: 0.95; transform: scale(1.15); }
+    }
+
+    .star {
+      position: absolute;
+      border-radius: 9999px;
+      background: #fff9e6;
+      box-shadow: 0 0 8px rgba(255, 245, 214, 0.8);
+      animation: twinkle var(--dur, 4s) ease-in-out infinite;
+      animation-delay: var(--delay, 0s);
+      pointer-events: none;
+    }
+
+    @keyframes floatCloud {
+      0% { transform: translateX(-2vw); }
+      50% { transform: translateX(2vw); }
+      100% { transform: translateX(-2vw); }
+    }
+
+    .cloud-drift {
+      animation: floatCloud 18s ease-in-out infinite;
+    }
+
+    /* 3D Špendlík (Pushpin) */
+    .pushpin {
+      position: absolute;
+      top: -11px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      z-index: 20;
+      box-shadow:
+        0 6px 10px rgba(0, 0, 0, 0.45),
+        inset 0 3px 5px rgba(255, 255, 255, 0.75),
+        inset 0 -4px 6px rgba(0, 0, 0, 0.35);
+      transition: transform 0.2s ease;
+    }
+
+    .pushpin::after {
+      content: '';
+      position: absolute;
+      top: 4px;
+      left: 5px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.85);
+    }
+
+    /* Styly karet na nástěnce */
+    .board-card {
+      position: absolute;
+      transform: translate(-50%, -50%) rotate(var(--tilt, 0deg));
+      transition: box-shadow 0.25s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+      cursor: grab;
+      touch-action: none;
+      will-change: left, top, transform;
+    }
+
+    .board-card:hover {
+      z-index: 45 !important;
+      transform: translate(-50%, -50%) rotate(0deg) scale(1.03);
+    }
+
+    .board-card.dragging {
+      cursor: grabbing;
+      z-index: 60 !important;
+      transform: translate(-50%, -50%) rotate(0deg) scale(1.06);
+      box-shadow: 0 26px 50px rgba(10, 6, 24, 0.65) !important;
+      transition: none;
+    }
+
+    /* Polaroid styl */
+    .card-polaroid {
+      background: linear-gradient(180deg, #ffffff 0%, #fcf8f5 100%);
+      color: #261c2c;
+      padding: 12px 12px 18px 12px;
+      border-radius: 6px;
+      box-shadow:
+        0 14px 32px rgba(13, 8, 28, 0.45),
+        0 2px 6px rgba(0, 0, 0, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+    }
+
+    /* Snová skleněná kartička */
+    .card-dreamy {
+      background: linear-gradient(135deg, rgba(255, 244, 248, 0.88) 0%, rgba(242, 232, 255, 0.85) 100%);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: #271936;
+      padding: 16px 16px 14px 16px;
+      border-radius: 18px;
+      box-shadow:
+        0 14px 34px rgba(15, 9, 32, 0.42),
+        inset 0 1px 1px rgba(255, 255, 255, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.75);
+    }
+
+    /* Zlatý lístek (Manifestation Ticket) */
+    .card-ticket {
+      background: linear-gradient(135deg, #fff6db 0%, #f9e1a8 55%, #f3cf82 100%);
+      color: #3d2809;
+      padding: 16px;
+      border-radius: 14px;
+      box-shadow:
+        0 14px 32px rgba(15, 9, 32, 0.45),
+        inset 0 0 0 1.5px rgba(186, 134, 41, 0.45);
+      position: relative;
+    }
+
+    .card-ticket::before {
+      content: '';
+      position: absolute;
+      inset: 5px;
+      border: 1px dashed rgba(158, 108, 24, 0.45);
+      border-radius: 10px;
+      pointer-events: none;
+    }
+
+    /* Razítko Splněno */
+    .manifested-stamp {
+      position: absolute;
+      top: 10px;
+      right: -6px;
+      transform: rotate(12deg);
+      background: linear-gradient(135deg, #f6d365 0%, #fda085 100%);
+      color: #2e1705;
+      font-weight: 800;
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 999px;
+      box-shadow: 0 4px 12px rgba(246, 173, 85, 0.55);
+      border: 1.5px solid #fff;
+      z-index: 25;
+    }
+
+    /* Glassmorphism panely */
+    .glass-panel {
+      background: rgba(24, 17, 44, 0.62);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 12px 32px rgba(9, 5, 22, 0.45);
+    }
+
+    /* Skrytí posuvníků ve filtrech */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Konfety animace */
+    @keyframes confettiFall {
+      0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(105vh) rotate(720deg); opacity: 0; }
+    }
+    .confetti-piece {
+      position: fixed;
+      top: 0;
+      width: 9px;
+      height: 14px;
+      border-radius: 3px;
+      z-index: 200;
+      pointer-events: none;
+      animation: confettiFall linear forwards;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Hlavní kontejner horské nástěnky -->
+  <div id="app" class="relative w-full h-full overflow-hidden mountain-sky">
+
+    <!-- Hvězdná obloha (generuje JS) -->
+    <div id="stars-layer" class="absolute inset-0 pointer-events-none"></div>
+
+    <!-- Měsíc / Záře soumraku -->
+    <div id="sky-glow" class="absolute top-[11%] right-[14%] w-24 h-24 sm:w-32 sm:h-32 rounded-full pointer-events-none transition-all duration-700"
+         style="background: radial-gradient(circle, rgba(255,248,225,0.95) 0%, rgba(255,224,185,0.35) 45%, rgba(255,190,160,0) 72%); filter: blur(1px);">
+    </div>
+
+    <!-- Jemné plující obláčky -->
+    <svg class="absolute top-[16%] left-[8%] w-48 sm:w-72 opacity-25 pointer-events-none cloud-drift" viewBox="0 0 240 80" fill="none">
+      <path d="M25 60H205C220 60 230 50 230 38C230 27 221 18 210 18C207 8 197 2 186 2C177 2 169 6 164 13C157 6 147 2 136 2C116 2 100 17 98 36C93 33 87 31 80 31C64 31 51 43 49 58" fill="url(#cloudGrad1)" />
+      <defs>
+        <linearGradient id="cloudGrad1" x1="0" y1="0" x2="240" y2="60" gradientUnits="userSpaceOnUse">
+          <stop stop-color="#FFE6EB" stop-opacity="0.8"/>
+          <stop offset="1" stop-color="#F7B7C8" stop-opacity="0.1"/>
+        </linearGradient>
+      </defs>
+    </svg>
+
+    <svg class="absolute top-[25%] right-[22%] w-56 sm:w-80 opacity-20 pointer-events-none cloud-drift" style="animation-delay: -6s;" viewBox="0 0 240 80" fill="none">
+      <path d="M20 62H210C224 62 234 52 234 40C234 29 225 20 214 20C210 10 200 4 188 4C178 4 170 9 165 16C158 9 148 5 137 5C117 5 101 20 99 39C94 36 88 34 81 34C65 34 52 46 50 61" fill="url(#cloudGrad2)" />
+      <defs>
+        <linearGradient id="cloudGrad2" x1="0" y1="0" x2="240" y2="60" gradientUnits="userSpaceOnUse">
+          <stop stop-color="#FFF0D6" stop-opacity="0.85"/>
+          <stop offset="1" stop-color="#E6A4B4" stop-opacity="0.1"/>
+        </linearGradient>
+      </defs>
+    </svg>
+
+    <!-- Umělecké vrstvené horské masivy (SVG pozadí sloužící jako nástěnka) -->
+    <svg id="mountains-svg" class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <!-- Přechody pro jednotlivé vrstvy hor -->
+        <linearGradient id="mtnBack" x1="720" y1="240" x2="720" y2="900" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#693b69" stop-opacity="0.88"/>
+          <stop offset="55%" stop-color="#482856" stop-opacity="0.95"/>
+          <stop offset="100%" stop-color="#2c183d"/>
+        </linearGradient>
+
+        <linearGradient id="mtnMid" x1="720" y1="310" x2="720" y2="900" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#4e2959"/>
+          <stop offset="50%" stop-color="#311a42"/>
+          <stop offset="100%" stop-color="#1e102b"/>
+        </linearGradient>
+
+        <linearGradient id="mtnFront" x1="720" y1="420" x2="720" y2="900" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#2d183b"/>
+          <stop offset="60%" stop-color="#1b0f26"/>
+          <stop offset="100%" stop-color="#11081a"/>
+        </linearGradient>
+
+        <linearGradient id="snowGlow" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#ffe7d6" stop-opacity="0.72"/>
+          <stop offset="100%" stop-color="#f2a6b8" stop-opacity="0.0"/>
+        </linearGradient>
+
+        <linearGradient id="mistLayer" x1="720" y1="540" x2="720" y2="760" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#f8b4b8" stop-opacity="0"/>
+          <stop offset="50%" stop-color="#f8b4b8" stop-opacity="0.16"/>
+          <stop offset="100%" stop-color="#311a42" stop-opacity="0"/>
+        </linearGradient>
+      </defs>
+
+      <!-- 1. Nejvzdálenější snové vrcholky -->
+      <path d="M-60 640 L160 390 L330 510 L540 290 L760 490 L980 265 L1210 470 L1380 340 L1520 520 L1520 900 L-60 900 Z" fill="url(#mtnBack)" />
+      <!-- Zlatavý odlesk soumraku na zadních vrcholcích -->
+      <path d="M540 290 L615 362 L575 385 L540 350 L500 395 L475 365 Z" fill="url(#snowGlow)" />
+      <path d="M980 265 L1065 342 L1020 370 L980 330 L935 375 L910 345 Z" fill="url(#snowGlow)" />
+
+      <!-- 2. Střední pásmo hor -->
+      <path d="M-80 710 L110 480 L290 610 L460 385 L680 580 L860 410 L1090 590 L1310 370 L1530 610 L1530 900 L-80 900 Z" fill="url(#mtnMid)" />
+      <!-- Jemné hřebeny středních hor -->
+      <path d="M460 385 L535 452 L495 470 L460 432 L422 475 Z" fill="url(#snowGlow)" opacity="0.65" />
+      <path d="M1310 370 L1388 445 L1342 465 L1310 422 L1268 468 Z" fill="url(#snowGlow)" opacity="0.65" />
+
+      <!-- Jemný opar mezi horami -->
+      <rect x="0" y="520" width="1440" height="240" fill="url(#mistLayer)" />
+
+      <!-- 3. Popředí hor & siluety jedlí -->
+      <path d="M-50 800 L190 565 L410 730 L640 530 L890 735 L1160 545 L1490 780 L1490 900 L-50 900 Z" fill="url(#mtnFront)" />
+
+      <!-- Siluety jehličnanů na úpatí pro pohádkovou atmosféru -->
+      <g fill="#12091c" opacity="0.9">
+        <polygon points="75,790 92,725 109,790" />
+        <polygon points="102,795 116,742 130,795" />
+        <polygon points="1340,790 1358,720 1376,790" />
+        <polygon points="1372,795 1386,740 1400,795" />
+        <polygon points="615,795 628,748 641,795" />
+        <polygon points="642,800 656,738 670,800" />
+      </g>
+    </svg>
+
+    <!-- Plátno pro připnuté manifestace a fotky (dvojklikem lze přidat kartu) -->
+    <main id="pinboard-canvas" class="absolute inset-0 w-full h-full z-10 overflow-hidden">
+      <!-- Horní banner nástěnky Trululu (zobrazí se jen na nástěnce splněných snů) -->
+      <div id="trululu-banner" class="hidden pointer-events-none fixed top-24 sm:top-24 left-1/2 -translate-x-1/2 z-20 px-4 py-1.5 rounded-full bg-gradient-to-r from-amber-300/25 via-yellow-200/30 to-amber-300/25 border border-amber-200/40 backdrop-blur-md text-xs sm:text-sm text-amber-100 font-medium shadow-lg whitespace-nowrap">
+        🥂 Síň slávy splněných snů • Co se už stalo realitou ✨
+      </div>
+
+      <!-- Nápověda uprostřed dole -->
+      <div id="board-hint" class="pointer-events-none fixed bottom-4 left-1/2 -translate-x-1/2 z-20 px-4 py-1.5 rounded-full glass-panel text-xs sm:text-sm text-pink-100/90 flex items-center gap-2 whitespace-nowrap transition-opacity duration-300">
+        <span>✨ Dvojklikem na hory připneš sen • Kartičky můžeš volně přesouvat</span>
+      </div>
+    </main>
+
+    <!-- Horní plovoucí navigační lišta -->
+    <header id="top-navbar" class="fixed top-3 left-3 right-3 sm:top-5 sm:left-6 sm:right-6 z-40 transition-all duration-300">
+      <div class="max-w-7xl mx-auto glass-panel rounded-2xl sm:rounded-full px-3.5 py-2.5 sm:px-6 sm:py-3 flex flex-wrap items-center justify-between gap-2">
+
+        <!-- Logo & Status synchronizace -->
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-full bg-gradient-to-tr from-pink-400 via-rose-300 to-amber-200 flex items-center justify-center text-lg shadow-md">
+            👑
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="font-editorial text-2xl sm:text-3xl font-bold tracking-wide bg-gradient-to-r from-white via-pink-100 to-amber-200 bg-clip-text text-transparent leading-none">
+                deluluqueens
+              </h1>
+              <span id="sync-badge" title="Živá synchronizace v reálném čase" class="inline-flex items-center gap-1.5 text-[10px] font-medium px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/30">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span class="hidden sm:inline">Živě propojeno • Martinka & Barunka</span>
+                <span class="sm:hidden">Živě</span>
+              </span>
+            </div>
+            <div class="flex items-center gap-2 mt-0.5">
+              <p id="active-queen-label" class="text-[11px] text-pink-200/85 leading-tight">
+                Přihlášena jako: <span class="font-semibold text-white">👑 Martinka</span>
+              </p>
+              <button id="quick-switch-role-btn" title="Přepnout mezi Martinkou a Barunkou" class="text-[10px] px-2 py-0.5 rounded-full bg-white/10 hover:bg-white/20 text-amber-200 font-medium transition cursor-pointer">
+                Přepnout
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tři hlavní horské nástěnky (Martinka / Barunka / Trululu) -->
+        <div class="order-3 lg:order-2 w-full lg:w-auto flex items-center justify-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar pt-1.5 lg:pt-0 border-t lg:border-t-0 border-white/10">
+          <button data-board="martinka" class="board-tab-btn active px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-full text-xs sm:text-sm font-bold transition bg-white text-purple-950 shadow-md whitespace-nowrap cursor-pointer">
+            🏔️ Martinka (<span id="count-martinka">0</span>)
+          </button>
+          <button data-board="barunka" class="board-tab-btn px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-full text-xs sm:text-sm font-semibold transition bg-white/10 hover:bg-white/20 text-pink-100 whitespace-nowrap cursor-pointer">
+            🏔️ Barunka (<span id="count-barunka">0</span>)
+          </button>
+          <button data-board="trululu" class="board-tab-btn px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-full text-xs sm:text-sm font-semibold transition bg-amber-300/15 hover:bg-amber-300/25 text-amber-200 border border-amber-300/30 whitespace-nowrap cursor-pointer">
+            ✨ Trululu (<span id="count-trululu">0</span>)
+          </button>
+        </div>
+
+        <!-- Akční tlačítka vpravo -->
+        <div class="order-2 lg:order-3 flex items-center gap-1.5 sm:gap-2">
+          <!-- Odhlásit / Zamknout VIP bránu -->
+          <button id="lock-board-btn" title="Zamknout nástěnku / Změnit přihlášení" class="p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-pink-100 transition active:scale-95 cursor-pointer" aria-label="Odhlásit">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+            </svg>
+          </button>
+
+          <!-- Čistý pohled (Skrýt lištu) -->
+          <button id="clean-view-btn" title="Čistý pohled na hory" class="p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-pink-100 transition active:scale-95 cursor-pointer" aria-label="Čistý pohled">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+            </svg>
+          </button>
+
+          <!-- Připnout manifestaci -->
+          <button id="open-add-modal-btn" class="px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-full bg-gradient-to-r from-pink-400 via-rose-400 to-amber-300 hover:brightness-105 text-purple-950 font-bold text-xs sm:text-sm shadow-lg shadow-pink-500/25 flex items-center gap-1.5 transition active:scale-95 cursor-pointer">
+            <span class="text-base leading-none">+</span>
+            <span>Připnout sen</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Plovoucí tlačítko pro návrat UI při aktivním "Čistém pohledu" -->
+    <button id="restore-ui-btn" class="hidden fixed top-4 right-4 z-50 glass-panel px-4 py-2 rounded-full text-xs font-semibold text-pink-100 hover:bg-white/20 transition flex items-center gap-2 shadow-lg cursor-pointer">
+      <span>👁️ Zobrazit lištu</span>
+    </button>
+
+    <!-- ===================================================================== -->
+    <!-- VIP GATE / LOCK SCREEN ("Vstup jen pro Martinku a Barunku 👑")        -->
+    <!-- ===================================================================== -->
+    <div id="vip-gate" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#120b24]/85 backdrop-blur-xl transition-opacity duration-500">
+      <div class="w-full max-w-md rounded-3xl glass-panel p-6 sm:p-8 text-center relative overflow-hidden border border-pink-200/25 shadow-2xl">
+        <!-- Dekorativní záře -->
+        <div class="absolute -top-20 -left-20 w-44 h-44 bg-pink-500/20 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute -bottom-20 -right-20 w-44 h-44 bg-amber-400/20 rounded-full blur-3xl pointer-events-none"></div>
+
+        <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-gradient-to-tr from-pink-400 via-rose-300 to-amber-200 flex items-center justify-center text-3xl shadow-lg rotate-3">
+          👑
+        </div>
+
+        <h2 class="font-editorial text-3xl sm:text-4xl font-bold bg-gradient-to-r from-white via-pink-100 to-amber-200 bg-clip-text text-transparent">
+          deluluqueens
+        </h2>
+        <p class="text-xs sm:text-sm text-pink-100/80 mt-2 leading-relaxed">
+          Soukromá horská nástěnka manifestací exkluzivně pro <strong class="text-white">Martinku</strong> a <strong class="text-white">Barunku</strong>. Vyber, kdo jsi, a zadej tajné heslo.
+        </p>
+
+        <form id="vip-form" class="mt-6 space-y-4 text-left">
+          <!-- Výběr identity: Martinka nebo Barunka -->
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-pink-200/90 mb-2">
+              Kdo právě vstupuje?
+            </label>
+            <div class="grid grid-cols-2 gap-3">
+              <label class="cursor-pointer">
+                <input type="radio" name="vip-queen" value="martinka" class="peer sr-only" checked />
+                <div class="p-3.5 rounded-2xl bg-white/10 border border-white/15 peer-checked:bg-gradient-to-r peer-checked:from-pink-400/35 peer-checked:to-amber-300/35 peer-checked:border-pink-300 peer-checked:shadow-lg text-center transition">
+                  <div class="text-2xl">👑</div>
+                  <div class="text-sm font-bold text-white mt-1">Martinka</div>
+                </div>
+              </label>
+
+              <label class="cursor-pointer">
+                <input type="radio" name="vip-queen" value="barunka" class="peer sr-only" />
+                <div class="p-3.5 rounded-2xl bg-white/10 border border-white/15 peer-checked:bg-gradient-to-r peer-checked:from-pink-400/35 peer-checked:to-amber-300/35 peer-checked:border-pink-300 peer-checked:shadow-lg text-center transition">
+                  <div class="text-2xl">👑</div>
+                  <div class="text-sm font-bold text-white mt-1">Barunka</div>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <!-- Tajné heslo (trululu) -->
+          <div>
+            <label for="vip-password" class="block text-xs font-semibold uppercase tracking-wider text-pink-200/90 mb-1.5">
+              Tajné heslo
+            </label>
+            <input
+              id="vip-password"
+              type="password"
+              placeholder="Zadej tajné heslo..."
+              class="w-full px-4 py-3 rounded-xl bg-white/10 border border-white/20 text-white placeholder-pink-200/40 text-sm focus:outline-none focus:border-pink-300 transition"
+              required
+            />
+            <p id="vip-error" class="hidden text-xs text-rose-300 mt-1.5">
+              Nesprávné heslo, královno! Zkus to znovu ✨
+            </p>
+          </div>
+
+          <button type="submit" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-pink-400 via-rose-400 to-amber-300 text-purple-950 font-bold text-sm shadow-lg shadow-pink-500/25 hover:brightness-105 transition active:scale-98 cursor-pointer">
+            Odemknout naši nástěnku ✨
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL: PŘIPNOUT NOVOU MANIFESTACI / FOTKU                             -->
+    <!-- ===================================================================== -->
+    <div id="add-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#100921]/75 backdrop-blur-md overflow-y-auto">
+      <div class="w-full max-w-lg rounded-3xl glass-panel p-5 sm:p-7 border border-white/20 shadow-2xl my-auto">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h3 id="add-modal-title" class="font-editorial text-2xl sm:text-3xl font-bold text-white">
+              Připnout manifestaci 📌
+            </h3>
+            <p id="add-modal-subtitle" class="text-xs text-pink-200/80">Co si společně přitáhneme do reality?</p>
+          </div>
+          <button id="close-add-modal" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition cursor-pointer">
+            ✕
+          </button>
+        </div>
+
+        <form id="add-card-form" class="space-y-4">
+          <!-- Cílová nástěnka & Kdo připíná -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-pink-200 mb-1">Na jakou nástěnku?</label>
+              <select id="card-board-target" class="w-full px-3.5 py-2.5 rounded-xl bg-[#241842] border border-white/20 text-white text-sm focus:outline-none focus:border-pink-300">
+                <option value="martinka">🏔️ Martinka</option>
+                <option value="barunka">🏔️ Barunka</option>
+                <option value="trululu">✨ Trululu (Splněno)</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-pink-200 mb-1">Čí je to sen / kdo splnil?</label>
+              <select id="card-author" class="w-full px-3.5 py-2.5 rounded-xl bg-[#241842] border border-white/20 text-white text-sm focus:outline-none focus:border-pink-300">
+                <option value="martinka">👑 Martinka</option>
+                <option value="barunka">👑 Barunka</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Kategorie -->
+          <div>
+            <label class="block text-xs font-semibold text-pink-200 mb-1">Kategorie snu</label>
+            <select id="card-category" class="w-full px-3.5 py-2.5 rounded-xl bg-[#241842] border border-white/20 text-white text-sm focus:outline-none focus:border-pink-300">
+              <option value="Cestování">✈️ Cestování</option>
+              <option value="Glow Up">✨ Glow Up</option>
+              <option value="Kariéra">💻 Kariéra & Úspěch</option>
+              <option value="Peníze">💸 Peníze & Hojnost</option>
+              <option value="Láska">💖 Láska & Vztahy</option>
+              <option value="Vibe">🥂 Vibe & Zážitky</option>
+            </select>
+          </div>
+
+          <!-- Text manifestace -->
+          <div>
+            <label for="card-text" class="block text-xs font-semibold text-pink-200 mb-1">
+              Text manifestace / Popisek fotky
+            </label>
+            <textarea
+              id="card-text"
+              rows="3"
+              placeholder="Např. Léto u moře v Itálii, vysněný byt s terasou, finální glow up..."
+              class="w-full px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white placeholder-pink-200/40 text-sm focus:outline-none focus:border-pink-300 resize-none"
+              required
+            ></textarea>
+          </div>
+
+          <!-- Nahrání fotky -->
+          <div>
+            <label class="block text-xs font-semibold text-pink-200 mb-1">
+              Přidat fotku (volitelné — automaticky se upraví pro Polaroid)
+            </label>
+            <div class="flex items-center gap-3">
+              <label class="flex-1 cursor-pointer flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-dashed border-pink-300/40 text-xs sm:text-sm text-pink-100 transition">
+                <span>📸 Vybrat obrázek z mobilu / PC</span>
+                <input id="card-photo-input" type="file" accept="image/*" class="hidden" />
+              </label>
+              <button type="button" id="remove-photo-btn" class="hidden px-3 py-2.5 rounded-xl bg-rose-500/20 text-rose-200 text-xs hover:bg-rose-500/30 cursor-pointer">
+                Smazat
+              </button>
+            </div>
+            <!-- Náhled nahrané fotky -->
+            <div id="photo-preview-wrap" class="hidden mt-2.5 relative rounded-xl overflow-hidden border border-white/20 max-h-40 flex items-center justify-center bg-black/30">
+              <img id="photo-preview-img" src="" alt="Náhled fotky" class="max-h-40 w-auto object-contain" />
+            </div>
+          </div>
+
+          <!-- Styl kartičky & Barva špendlíku -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-pink-200 mb-1.5">Styl kartičky</label>
+              <div class="grid grid-cols-3 gap-1.5">
+                <label class="cursor-pointer">
+                  <input type="radio" name="card-style" value="polaroid" class="peer sr-only" checked />
+                  <div class="py-2 px-1.5 rounded-xl bg-white/10 border border-white/15 peer-checked:bg-white peer-checked:text-purple-950 text-center text-[11px] font-semibold transition">
+                    Polaroid
+                  </div>
+                </label>
+                <label class="cursor-pointer">
+                  <input type="radio" name="card-style" value="dreamy" class="peer sr-only" />
+                  <div class="py-2 px-1.5 rounded-xl bg-white/10 border border-white/15 peer-checked:bg-pink-200 peer-checked:text-purple-950 text-center text-[11px] font-semibold transition">
+                    Snová
+                  </div>
+                </label>
+                <label class="cursor-pointer">
+                  <input type="radio" name="card-style" value="ticket" class="peer sr-only" />
+                  <div class="py-2 px-1.5 rounded-xl bg-white/10 border border-white/15 peer-checked:bg-amber-200 peer-checked:text-amber-950 text-center text-[11px] font-semibold transition">
+                    Zlatý lístek
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-pink-200 mb-1.5">Barva špendlíku</label>
+              <div class="flex items-center gap-2.5 pt-1" id="pin-color-picker">
+                <button type="button" data-pin="rosegold" class="pin-choice w-7 h-7 rounded-full ring-2 ring-white scale-110 transition cursor-pointer" style="background: radial-gradient(circle at 30% 30%, #ffd1dc, #e57a95);" title="Rose Gold"></button>
+                <button type="button" data-pin="pearl" class="pin-choice w-7 h-7 rounded-full opacity-80 hover:opacity-100 transition cursor-pointer" style="background: radial-gradient(circle at 30% 30%, #ffffff, #d8d2e1);" title="Perleťová"></button>
+                <button type="button" data-pin="lavender" class="pin-choice w-7 h-7 rounded-full opacity-80 hover:opacity-100 transition cursor-pointer" style="background: radial-gradient(circle at 30% 30%, #e9d5ff, #9333ea);" title="Levandulová"></button>
+                <button type="button" data-pin="gold" class="pin-choice w-7 h-7 rounded-full opacity-80 hover:opacity-100 transition cursor-pointer" style="background: radial-gradient(circle at 30% 30%, #fef08a, #d97706);" title="Zlatá"></button>
+                <button type="button" data-pin="skyblue" class="pin-choice w-7 h-7 rounded-full opacity-80 hover:opacity-100 transition cursor-pointer" style="background: radial-gradient(circle at 30% 30%, #bae6fd, #0284c7);" title="Nebeská modrá"></button>
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-2 flex items-center justify-end gap-2">
+            <button type="button" id="cancel-add-btn" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold text-pink-100 transition cursor-pointer">
+              Zrušit
+            </button>
+            <button type="submit" id="submit-card-btn" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-pink-400 via-rose-400 to-amber-300 text-purple-950 font-bold text-xs sm:text-sm shadow-lg hover:brightness-105 transition cursor-pointer">
+              Připnout na hory 📌
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL: DETAIL & ÚPRAVA KARTIČKY (Přesun do Trululu ✨, Úprava, Smazat) -->
+    <!-- ===================================================================== -->
+    <div id="detail-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#100921]/80 backdrop-blur-md overflow-y-auto">
+      <div class="w-full max-w-md rounded-3xl glass-panel p-5 sm:p-6 border border-white/25 shadow-2xl relative my-auto">
+        <button id="close-detail-modal" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition z-10 cursor-pointer">
+          ✕
+        </button>
+
+        <div id="detail-content" class="mt-2">
+          <!-- Dynamicky vyrenderovaný detail kartičky -->
+        </div>
+
+        <!-- Rychlá úprava textu -->
+        <div id="detail-edit-box" class="hidden mt-4 space-y-2.5">
+          <label class="block text-xs font-semibold text-pink-200">Upravit text manifestace:</label>
+          <textarea id="detail-edit-textarea" rows="3" class="w-full px-3.5 py-2 rounded-xl bg-white/10 border border-white/25 text-white text-sm focus:outline-none focus:border-pink-300 resize-none"></textarea>
+          <div class="flex justify-end gap-2">
+            <button type="button" id="cancel-edit-text-btn" class="px-3 py-1.5 rounded-lg bg-white/10 text-xs text-pink-100 cursor-pointer">Zrušit</button>
+            <button type="button" id="save-edit-text-btn" class="px-4 py-1.5 rounded-lg bg-pink-400 text-purple-950 font-bold text-xs cursor-pointer">Uložit změnu ✨</button>
+          </div>
+        </div>
+
+        <div class="mt-5 pt-4 border-t border-white/15 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5">
+            <button id="delete-card-btn" class="px-3 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 text-rose-200 text-xs font-semibold transition flex items-center gap-1 cursor-pointer">
+              🗑️ Smazat
+            </button>
+            <button id="start-edit-text-btn" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-pink-100 text-xs font-semibold transition flex items-center gap-1 cursor-pointer">
+              ✏️ Upravit
+            </button>
+          </div>
+
+          <button id="toggle-manifested-btn" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-300 to-yellow-500 text-amber-950 font-bold text-xs sm:text-sm shadow-lg hover:brightness-105 transition flex items-center gap-1.5 cursor-pointer">
+            Splněno ✨ (Přesunout do Trululu)
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Vlastní toast notifikace -->
+    <div id="toast-box" class="fixed bottom-14 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300">
+      <div id="toast-msg" class="px-4 py-2 rounded-full glass-panel border border-pink-300/30 text-xs sm:text-sm font-medium text-white shadow-xl text-center">
+        Uloženo ✨
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Firebase & Logika aplikace -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      addDoc,
+      updateDoc,
+      deleteDoc,
+      onSnapshot,
+      collection
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // =========================================================================
+    // 1. INICIALIZACE FIREBASE & GLOBÁLNÍ STAV
+    // =========================================================================
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'deluluqueens-martinka-barunka';
+    const SECRET_PASSWORD = 'trululu';
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+
+    // Uložení role ('martinka' nebo 'barunka') a stavu odemčení
+    const savedRole = localStorage.getItem('dq_queen_role');
+    const validInitialRole = (savedRole === 'martinka' || savedRole === 'barunka') ? savedRole : 'martinka';
+
+    const state = {
+      cards: [],
+      currentRole: validInitialRole, // 'martinka' | 'barunka'
+      activeBoard: validInitialRole, // 'martinka' | 'barunka' | 'trululu'
+      unlocked: localStorage.getItem('dq_trululu_unlocked') === 'true',
+      pendingCoords: null,
+      uploadedPhotoDataUrl: null,
+      selectedPinColor: 'rosegold',
+      activeDetailCardId: null,
+      seededInitial: false
+    };
+
+    // Mapování barev špendlíků
+    const PIN_STYLES = {
+      rosegold: 'radial-gradient(circle at 30% 30%, #ffd1dc, #e57a95)',
+      pearl: 'radial-gradient(circle at 30% 30%, #ffffff, #cfc7db)',
+      lavender: 'radial-gradient(circle at 30% 30%, #f3e8ff, #9333ea)',
+      gold: 'radial-gradient(circle at 30% 30%, #fef08a, #d97706)',
+      skyblue: 'radial-gradient(circle at 30% 30%, #bae6fd, #0284c7)'
+    };
+
+    // Ukázkové startovní manifestace pro každou z nástěnek (Martinka, Barunka, Trululu)
+    const STARTER_CARDS = [
+      {
+        board: 'martinka',
+        author: 'martinka',
+        category: 'Cestování',
+        text: 'Společné léto u moře, ranní káva s výhledem na hory a nekonečný smích 🍋🌊',
+        style: 'polaroid',
+        pinColor: 'rosegold',
+        x: 34,
+        y: 44,
+        tilt: -3.5,
+        manifested: false,
+        photoUrl: '',
+        createdAt: Date.now() - 4000
+      },
+      {
+        board: 'martinka',
+        author: 'martinka',
+        category: 'Glow Up',
+        text: 'Vnitřní klid, sebevědomí, zdraví a hlavní role v mém vlastním příběhu ✨👑',
+        style: 'dreamy',
+        pinColor: 'lavender',
+        x: 65,
+        y: 38,
+        tilt: 3,
+        manifested: false,
+        photoUrl: '',
+        createdAt: Date.now() - 3500
+      },
+      {
+        board: 'barunka',
+        author: 'barunka',
+        category: 'Kariéra',
+        text: 'Dělat přesně to, co mě naplňuje, a mít svobodu cestovat kdykoliv se nám zachce 💻✈️',
+        style: 'dreamy',
+        pinColor: 'skyblue',
+        x: 36,
+        y: 40,
+        tilt: -2.5,
+        manifested: false,
+        photoUrl: '',
+        createdAt: Date.now() - 3000
+      },
+      {
+        board: 'barunka',
+        author: 'barunka',
+        category: 'Vibe',
+        text: 'Holčičí víkend v horách, wellness, západy slunce a naše nejlepší zážitky 🥂🏔️',
+        style: 'polaroid',
+        pinColor: 'rosegold',
+        x: 66,
+        y: 47,
+        tilt: 3.5,
+        manifested: false,
+        photoUrl: '',
+        createdAt: Date.now() - 2500
+      },
+      {
+        board: 'trululu',
+        author: 'martinka',
+        category: 'Vibe',
+        text: 'Založily jsme si vlastní soukromou nástěnku deluluqueens a plníme si sny! 👑✨',
+        style: 'ticket',
+        pinColor: 'gold',
+        x: 50,
+        y: 45,
+        tilt: -1.5,
+        manifested: true,
+        fulfilledBy: 'martinka',
+        fulfilledAt: new Date().toLocaleDateString('cs-CZ'),
+        photoUrl: '',
+        createdAt: Date.now() - 1000
+      }
+    ];
+
+    // =========================================================================
+    // 2. POMOCNÉ FUNKCE (Toast, Konfety, Komprese fotek, Hvězdy)
+    // =========================================================================
+    function getQueenDisplayName(role) {
+      return role === 'barunka' ? 'Barunka' : 'Martinka';
+    }
+
+    function showToast(message) {
+      const box = document.getElementById('toast-box');
+      const msg = document.getElementById('toast-msg');
+      msg.textContent = message;
+      box.classList.remove('opacity-0');
+      box.classList.add('opacity-100');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        box.classList.remove('opacity-100');
+        box.classList.add('opacity-0');
+      }, 3200);
+    }
+
+    function triggerConfetti() {
+      const colors = ['#fde047', '#facc15', '#f9a8d4', '#fda4af', '#ffffff'];
+      for (let i = 0; i < 50; i++) {
+        const piece = document.createElement('div');
+        piece.className = 'confetti-piece';
+        piece.style.left = Math.random() * 100 + 'vw';
+        piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        piece.style.animationDuration = (1.6 + Math.random() * 1.6) + 's';
+        piece.style.animationDelay = (Math.random() * 0.35) + 's';
+        document.body.appendChild(piece);
+        setTimeout(() => piece.remove(), 3600);
+      }
+    }
+
+    function generateStars() {
+      const layer = document.getElementById('stars-layer');
+      layer.innerHTML = '';
+      for (let i = 0; i < 60; i++) {
+        const star = document.createElement('div');
+        star.className = 'star';
+        const size = (Math.random() * 2.4 + 1).toFixed(1);
+        star.style.width = size + 'px';
+        star.style.height = size + 'px';
+        star.style.left = (Math.random() * 100).toFixed(2) + '%';
+        star.style.top = (Math.random() * 48).toFixed(2) + '%';
+        star.style.setProperty('--dur', (2.5 + Math.random() * 4).toFixed(1) + 's');
+        star.style.setProperty('--delay', (Math.random() * 4).toFixed(1) + 's');
+        layer.appendChild(star);
+      }
+    }
+
+    // Automatická komprese fotky na max. 700 px, JPEG 0.72 pro rychlý přenos přes Firestore
+    function compressImageToDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const maxDim = 700;
+            let width = img.width;
+            let height = img.height;
+            if (width > maxDim || height > maxDim) {
+              if (width >= height) {
+                height = Math.round((height * maxDim) / width);
+                width = maxDim;
+              } else {
+                width = Math.round((width * maxDim) / height);
+                height = maxDim;
+              }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+            const compressed = canvas.toDataURL('image/jpeg', 0.72);
+            resolve(compressed);
+          };
+          img.onerror = reject;
+          img.src = e.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    // =========================================================================
+    // 3. AKTUALIZACE UI PŘI PŘEPNUTÍ IDENTITY NEBO NÁSTĚNKY
+    // =========================================================================
+    function syncRoleAndBoardUI() {
+      const roleName = getQueenDisplayName(state.currentRole);
+      document.getElementById('active-queen-label').innerHTML =
+        `Přihlášena jako: <span class="font-semibold text-white">👑 ${roleName}</span>`;
+
+      // Přepnutí atmosféry pro nástěnku Trululu
+      const appEl = document.getElementById('app');
+      const trululuBanner = document.getElementById('trululu-banner');
+      if (state.activeBoard === 'trululu') {
+        appEl.classList.add('trululu-theme');
+        trululuBanner.classList.remove('hidden');
+      } else {
+        appEl.classList.remove('trululu-theme');
+        trululuBanner.classList.add('hidden');
+      }
+
+      // Zvýraznění aktivní záložky nástěnky
+      document.querySelectorAll('.board-tab-btn').forEach(btn => {
+        const board = btn.dataset.board;
+        if (board === state.activeBoard) {
+          if (board === 'trululu') {
+            btn.className = 'board-tab-btn active px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-full text-xs sm:text-sm font-bold transition bg-gradient-to-r from-amber-300 to-yellow-400 text-amber-950 shadow-lg shadow-amber-400/30 whitespace-nowrap cursor-pointer';
+          } else {
+            btn.className = 'board-tab-btn active px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-full text-xs sm:text-sm font-bold transition bg-white text-purple-950 shadow-md whitespace-nowrap cursor-pointer';
+          }
+        } else {
+          if (board === 'trululu') {
+            btn.className = 'board-tab-btn px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-full text-xs sm:text-sm font-semibold transition bg-amber-300/15 hover:bg-amber-300/25 text-amber-200 border border-amber-300/30 whitespace-nowrap cursor-pointer';
+          } else {
+            btn.className = 'board-tab-btn px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-full text-xs sm:text-sm font-semibold transition bg-white/10 hover:bg-white/20 text-pink-100 whitespace-nowrap cursor-pointer';
+          }
+        }
+      });
+    }
+
+    // =========================================================================
+    // 4. VYKRESLENÍ KARET NA HORSKOU NÁSTĚNKU + DRAG & DROP
+    // =========================================================================
+    function renderBoard() {
+      const canvas = document.getElementById('pinboard-canvas');
+      canvas.querySelectorAll('.board-card').forEach(el => el.remove());
+
+      // Počty na jednotlivých nástěnkách
+      const martinkaCards = state.cards.filter(c => (c.board || c.author) === 'martinka');
+      const barunkaCards = state.cards.filter(c => (c.board || c.author) === 'barunka');
+      const trululuCards = state.cards.filter(c => c.board === 'trululu');
+
+      document.getElementById('count-martinka').textContent = martinkaCards.length;
+      document.getElementById('count-barunka').textContent = barunkaCards.length;
+      document.getElementById('count-trululu').textContent = trululuCards.length;
+
+      // Výběr karet pro aktuálně zobrazenou nástěnku
+      let visibleCards = [];
+      if (state.activeBoard === 'martinka') visibleCards = martinkaCards;
+      else if (state.activeBoard === 'barunka') visibleCards = barunkaCards;
+      else visibleCards = trululuCards;
+
+      visibleCards.forEach((card, index) => {
+        const el = document.createElement('div');
+        el.className = 'board-card select-none';
+        el.dataset.id = card.id;
+
+        const posX = typeof card.x === 'number' ? card.x : 50;
+        const posY = typeof card.y === 'number' ? card.y : 50;
+        const tilt = typeof card.tilt === 'number' ? card.tilt : ((index % 2 === 0 ? 1 : -1) * 2.5);
+
+        el.style.left = `${posX}%`;
+        el.style.top = `${posY}%`;
+        el.style.setProperty('--tilt', `${tilt}deg`);
+        el.style.zIndex = String(15 + (index % 25));
+
+        const ownerRole = card.fulfilledBy || card.author || 'martinka';
+        const authorName = getQueenDisplayName(ownerRole);
+        const pinBg = PIN_STYLES[card.pinColor] || PIN_STYLES.rosegold;
+        const styleType = card.style || 'polaroid';
+        const isTrululu = card.board === 'trululu' || card.manifested;
+
+        const stampHtml = isTrululu
+          ? `<div class="manifested-stamp">SPLNĚNO ✨</div>`
+          : '';
+
+        const fulfilledBadgeHtml = isTrululu
+          ? `<div class="mt-1.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-900 border border-amber-500/30 text-[10px] font-bold">
+               <span>👑 Splnila ${escapeHtml(authorName)}</span>
+               ${card.fulfilledAt ? `<span>• ${escapeHtml(card.fulfilledAt)}</span>` : ''}
+             </div>`
+          : '';
+
+        const photoHtml = card.photoUrl
+          ? `<div class="w-full overflow-hidden rounded mb-2 bg-black/10">
+               <img src="${card.photoUrl}" alt="Manifestace" class="w-full h-32 sm:h-40 object-cover pointer-events-none block" />
+             </div>`
+          : '';
+
+        if (styleType === 'polaroid') {
+          el.innerHTML = `
+            <div class="card-polaroid w-44 sm:w-56 relative">
+              <div class="pushpin" style="background: ${pinBg};"></div>
+              ${stampHtml}
+              ${photoHtml}
+              <p class="font-handwriting text-lg sm:text-xl leading-snug text-slate-800 break-words">
+                ${escapeHtml(card.text)}
+              </p>
+              ${fulfilledBadgeHtml}
+              <div class="mt-2 pt-1.5 border-t border-slate-200/80 flex items-center justify-between text-[10px] font-sans text-slate-500">
+                <span class="font-semibold text-rose-500">👑 ${escapeHtml(authorName)}</span>
+                <span>${escapeHtml(card.category || 'Sen')}</span>
+              </div>
+            </div>
+          `;
+        } else if (styleType === 'ticket') {
+          el.innerHTML = `
+            <div class="card-ticket w-48 sm:w-60 relative">
+              <div class="pushpin" style="background: ${pinBg};"></div>
+              ${stampHtml}
+              <div class="text-[9px] uppercase tracking-widest font-bold text-amber-800/80 mb-1 flex items-center justify-between">
+                <span>✦ ${isTrululu ? 'TRULULU REALITY' : 'MANIFESTATION PASS'}</span>
+                <span>2026</span>
+              </div>
+              ${photoHtml}
+              <p class="font-editorial text-base sm:text-lg font-bold leading-snug text-amber-950 break-words">
+                ${escapeHtml(card.text)}
+              </p>
+              ${fulfilledBadgeHtml}
+              <div class="mt-2.5 pt-1.5 border-t border-amber-800/20 flex items-center justify-between text-[10px] font-semibold text-amber-900">
+                <span>👑 ${escapeHtml(authorName)}</span>
+                <span>${escapeHtml(card.category || 'Sen')}</span>
+              </div>
+            </div>
+          `;
+        } else {
+          // Snová kartička
+          el.innerHTML = `
+            <div class="card-dreamy w-48 sm:w-60 relative">
+              <div class="pushpin" style="background: ${pinBg};"></div>
+              ${stampHtml}
+              <div class="inline-block px-2 py-0.5 rounded-full bg-purple-900/10 text-purple-900 text-[10px] font-bold mb-1.5">
+                ${escapeHtml(card.category || 'Manifestace')}
+              </div>
+              ${photoHtml}
+              <p class="text-xs sm:text-sm font-medium leading-relaxed text-purple-950 break-words">
+                ${escapeHtml(card.text)}
+              </p>
+              ${fulfilledBadgeHtml}
+              <div class="mt-2.5 pt-1.5 border-t border-purple-950/10 flex items-center justify-between text-[10px] font-semibold text-purple-900/80">
+                <span>👑 ${escapeHtml(authorName)}</span>
+                <span>✨ deluluqueens</span>
+              </div>
+            </div>
+          `;
+        }
+
+        attachCardDragAndClick(el, card);
+        canvas.appendChild(el);
+      });
+    }
+
+    function attachCardDragAndClick(el, card) {
+      let isPointerDown = false;
+      let hasMoved = false;
+      let startX = 0;
+      let startY = 0;
+      let origLeftPct = parseFloat(el.style.left) || 50;
+      let origTopPct = parseFloat(el.style.top) || 50;
+
+      const onPointerDown = (e) => {
+        if (e.button !== undefined && e.button !== 0) return;
+        isPointerDown = true;
+        hasMoved = false;
+        const pt = e.touches ? e.touches[0] : e;
+        startX = pt.clientX;
+        startY = pt.clientY;
+        origLeftPct = parseFloat(el.style.left) || 50;
+        origTopPct = parseFloat(el.style.top) || 50;
+        el.classList.add('dragging');
+      };
+
+      const onPointerMove = (e) => {
+        if (!isPointerDown) return;
+        const pt = e.touches ? e.touches[0] : e;
+        const dx = pt.clientX - startX;
+        const dy = pt.clientY - startY;
+
+        if (Math.abs(dx) > 4 || Math.abs(dy) > 4) {
+          hasMoved = true;
+        }
+        if (!hasMoved) return;
+
+        if (e.cancelable) e.preventDefault();
+
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        let newX = origLeftPct + (dx / vw) * 100;
+        let newY = origTopPct + (dy / vh) * 100;
+
+        newX = Math.max(8, Math.min(92, newX));
+        newY = Math.max(16, Math.min(90, newY));
+
+        el.style.left = `${newX.toFixed(2)}%`;
+        el.style.top = `${newY.toFixed(2)}%`;
+      };
+
+      const onPointerUp = async () => {
+        if (!isPointerDown) return;
+        isPointerDown = false;
+        el.classList.remove('dragging');
+
+        if (hasMoved) {
+          const finalX = parseFloat(el.style.left);
+          const finalY = parseFloat(el.style.top);
+          await saveCardPosition(card.id, finalX, finalY);
+        } else {
+          openDetailModal(card.id);
+        }
+      };
+
+      el.addEventListener('mousedown', onPointerDown);
+      window.addEventListener('mousemove', onPointerMove);
+      window.addEventListener('mouseup', onPointerUp);
+
+      el.addEventListener('touchstart', onPointerDown, { passive: true });
+      window.addEventListener('touchmove', onPointerMove, { passive: false });
+      window.addEventListener('touchend', onPointerUp);
+    }
+
+    // =========================================================================
+    // 5. FIRESTORE OPERACE (CRUD + OKAMŽITÁ REAL-TIME SYNCHRONIZACE)
+    // =========================================================================
+    function getCardsCollectionRef() {
+      return collection(db, 'artifacts', appId, 'public', 'data', 'manifestations');
+    }
+
+    async function seedStarterCardsIfEmpty() {
+      if (state.seededInitial || !db || !currentUser) return;
+      state.seededInitial = true;
+      try {
+        for (const item of STARTER_CARDS) {
+          await addDoc(getCardsCollectionRef(), {
+            ...item,
+            updatedBy: state.currentRole
+          });
+        }
+      } catch (err) {
+        console.error('Chyba při vytváření ukázkových karet:', err);
+      }
+    }
+
+    async function saveCardPosition(cardId, x, y) {
+      const local = state.cards.find(c => c.id === cardId);
+      if (local) {
+        local.x = x;
+        local.y = y;
+      }
+      if (!db || !currentUser) return;
+      try {
+        const ref = doc(db, 'artifacts', appId, 'public', 'data', 'manifestations', cardId);
+        await updateDoc(ref, {
+          x,
+          y,
+          updatedBy: state.currentRole,
+          updatedAt: Date.now()
+        });
+      } catch (err) {
+        console.error('Chyba při ukládání pozice:', err);
+      }
+    }
+
+    async function createNewManifestation(data) {
+      const payload = {
+        ...data,
+        updatedBy: state.currentRole,
+        updatedAt: Date.now()
+      };
+
+      if (!db || !currentUser) {
+        state.cards.push({ id: 'local-' + Date.now(), ...payload });
+        renderBoard();
+        return;
+      }
+      await addDoc(getCardsCollectionRef(), payload);
+    }
+
+    async function updateManifestationText(cardId, newText) {
+      const card = state.cards.find(c => c.id === cardId);
+      if (!card) return;
+      card.text = newText;
+      renderBoard();
+      renderDetailModalContent(card);
+      showToast('Text manifestace upraven ✨');
+
+      if (!db || !currentUser) return;
+      try {
+        const ref = doc(db, 'artifacts', appId, 'public', 'data', 'manifestations', cardId);
+        await updateDoc(ref, {
+          text: newText,
+          updatedBy: state.currentRole,
+          updatedAt: Date.now()
+        });
+      } catch (err) {
+        console.error('Chyba při úpravě textu:', err);
+      }
+    }
+
+    // Přesun splněného snu do Trululu (nebo vrácení zpět na osobní nástěnku)
+    async function toggleCardTrululu(cardId) {
+      const card = state.cards.find(c => c.id === cardId);
+      if (!card) return;
+
+      const isCurrentlyTrululu = card.board === 'trululu';
+      const todayStr = new Date().toLocaleDateString('cs-CZ');
+
+      if (!isCurrentlyTrululu) {
+        // Přesunout na Trululu ✨
+        card.board = 'trululu';
+        card.manifested = true;
+        card.fulfilledBy = card.author || state.currentRole;
+        card.fulfilledAt = todayStr;
+
+        triggerConfetti();
+        showToast('Splněno! Sen byl přesunut na nástěnku Trululu ✨');
+        closeDetailModal();
+        renderBoard();
+
+        if (db && currentUser) {
+          try {
+            const ref = doc(db, 'artifacts', appId, 'public', 'data', 'manifestations', cardId);
+            await updateDoc(ref, {
+              board: 'trululu',
+              manifested: true,
+              fulfilledBy: card.fulfilledBy,
+              fulfilledAt: todayStr,
+              updatedBy: state.currentRole,
+              updatedAt: Date.now()
+            });
+          } catch (err) {
+            console.error('Chyba při přesunu do Trululu:', err);
+          }
+        }
+      } else {
+        // Vrátit zpět na osobní nástěnku autorky
+        const targetBoard = card.author === 'barunka' ? 'barunka' : 'martinka';
+        card.board = targetBoard;
+        card.manifested = false;
+
+        showToast(`Vráceno zpět na nástěnku ${getQueenDisplayName(targetBoard)} 🏔️`);
+        closeDetailModal();
+        renderBoard();
+
+        if (db && currentUser) {
+          try {
+            const ref = doc(db, 'artifacts', appId, 'public', 'data', 'manifestations', cardId);
+            await updateDoc(ref, {
+              board: targetBoard,
+              manifested: false,
+              updatedBy: state.currentRole,
+              updatedAt: Date.now()
+            });
+          } catch (err) {
+            console.error('Chyba při vrácení z Trululu:', err);
+          }
+        }
+      }
+    }
+
+    async function deleteManifestation(cardId) {
+      state.cards = state.cards.filter(c => c.id !== cardId);
+      renderBoard();
+      closeDetailModal();
+      showToast('Kartička odstraněna z hor 🗑️');
+
+      if (!db || !currentUser) return;
+      try {
+        const ref = doc(db, 'artifacts', appId, 'public', 'data', 'manifestations', cardId);
+        await deleteDoc(ref);
+      } catch (err) {
+        console.error('Chyba při mazání kartičky:', err);
+      }
+    }
+
+    function subscribeToRealtimeData() {
+      if (!db || !currentUser) return;
+
+      let firstLoad = true;
+      onSnapshot(
+        getCardsCollectionRef(),
+        (snapshot) => {
+          const items = [];
+          snapshot.forEach((docSnap) => {
+            items.push({ id: docSnap.id, ...docSnap.data() });
+          });
+
+          items.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+
+          if (firstLoad && items.length === 0) {
+            firstLoad = false;
+            seedStarterCardsIfEmpty();
+            return;
+          }
+
+          // Živá notifikace, když druhá sestřenice provede změnu
+          if (!firstLoad) {
+            snapshot.docChanges().forEach((change) => {
+              const changedData = change.doc.data();
+              const actor = changedData.updatedBy || changedData.author;
+              if (actor && actor !== state.currentRole) {
+                const otherName = getQueenDisplayName(actor);
+                if (change.type === 'added') {
+                  showToast(`✨ ${otherName} právě připnula nový sen!`);
+                } else if (change.type === 'modified') {
+                  if (changedData.board === 'trululu' && changedData.manifested) {
+                    showToast(`🥂 ${otherName} si právě splnila sen (Trululu)!`);
+                  } else {
+                    showToast(`📌 ${otherName} upravila nástěnku`);
+                  }
+                } else if (change.type === 'removed') {
+                  showToast(`🗑️ ${otherName} odstranila kartičku`);
+                }
+              }
+            });
+          }
+
+          firstLoad = false;
+          state.cards = items;
+          renderBoard();
+
+          if (state.activeDetailCardId) {
+            const updatedCard = state.cards.find(c => c.id === state.activeDetailCardId);
+            if (updatedCard) renderDetailModalContent(updatedCard);
+          }
+        },
+        (error) => {
+          console.error('Firestore snapshot error:', error);
+        }
+      );
+    }
+
+    // =========================================================================
+    // 6. MODÁLNÍ OKNA A INTERAKCE
+    // =========================================================================
+    function openAddModal(coords = null) {
+      state.pendingCoords = coords;
+      state.uploadedPhotoDataUrl = null;
+      document.getElementById('add-card-form').reset();
+      document.getElementById('photo-preview-wrap').classList.add('hidden');
+      document.getElementById('remove-photo-btn').classList.add('hidden');
+
+      // Předvybrat aktuálně otevřenou nástěnku a přihlášenou královnu
+      document.getElementById('card-board-target').value = state.activeBoard;
+      const defaultAuthor = (state.activeBoard === 'martinka' || state.activeBoard === 'barunka')
+        ? state.activeBoard
+        : state.currentRole;
+      document.getElementById('card-author').value = defaultAuthor;
+
+      if (state.activeBoard === 'trululu') {
+        document.getElementById('add-modal-title').textContent = 'Přidat splněný sen ✨';
+        document.getElementById('add-modal-subtitle').textContent = 'Připnout rovnou na nástěnku Trululu';
+      } else {
+        document.getElementById('add-modal-title').textContent = 'Připnout manifestaci 📌';
+        document.getElementById('add-modal-subtitle').textContent = `Na nástěnku: ${getQueenDisplayName(state.activeBoard)}`;
+      }
+
+      // Reset špendlíku na rosegold (nebo gold pro Trululu)
+      const defaultPin = state.activeBoard === 'trululu' ? 'gold' : 'rosegold';
+      state.selectedPinColor = defaultPin;
+      document.querySelectorAll('.pin-choice').forEach(btn => {
+        btn.classList.remove('ring-2', 'ring-white', 'scale-110');
+        btn.classList.add('opacity-80');
+        if (btn.dataset.pin === defaultPin) {
+          btn.classList.add('ring-2', 'ring-white', 'scale-110');
+          btn.classList.remove('opacity-80');
+        }
+      });
+
+      document.getElementById('add-modal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('card-text').focus(), 50);
+    }
+
+    function closeAddModal() {
+      document.getElementById('add-modal').classList.add('hidden');
+    }
+
+    function openDetailModal(cardId) {
+      const card = state.cards.find(c => c.id === cardId);
+      if (!card) return;
+      state.activeDetailCardId = cardId;
+      document.getElementById('detail-edit-box').classList.add('hidden');
+      renderDetailModalContent(card);
+      document.getElementById('detail-modal').classList.remove('hidden');
+    }
+
+    function renderDetailModalContent(card) {
+      const ownerRole = card.fulfilledBy || card.author || 'martinka';
+      const authorName = getQueenDisplayName(ownerRole);
+      const isTrululu = card.board === 'trululu';
+      const toggleBtn = document.getElementById('toggle-manifested-btn');
+
+      if (isTrululu) {
+        toggleBtn.innerHTML = `↩️ Vrátit na nástěnku ${getQueenDisplayName(card.author || 'martinka')}`;
+        toggleBtn.className = 'px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white font-semibold text-xs transition flex items-center gap-1.5 cursor-pointer';
+      } else {
+        toggleBtn.innerHTML = 'Splněno ✨ (Přesunout do Trululu)';
+        toggleBtn.className = 'px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-300 to-yellow-500 text-amber-950 font-bold text-xs sm:text-sm shadow-lg hover:brightness-105 transition flex items-center gap-1.5 cursor-pointer';
+      }
+
+      document.getElementById('detail-content').innerHTML = `
+        <div class="flex flex-wrap items-center gap-2 mb-3 pr-8">
+          <span class="px-3 py-1 rounded-full bg-white/15 text-xs font-semibold text-pink-100">
+            👑 ${escapeHtml(authorName)}
+          </span>
+          <span class="px-3 py-1 rounded-full bg-amber-300/20 text-xs font-semibold text-amber-200">
+            ${escapeHtml(card.category || 'Manifestace')}
+          </span>
+          ${isTrululu ? `<span class="px-3 py-1 rounded-full bg-emerald-400/25 text-emerald-200 text-xs font-bold">✨ Splněno ${card.fulfilledAt ? '(' + escapeHtml(card.fulfilledAt) + ')' : ''}</span>` : ''}
+        </div>
+        ${card.photoUrl ? `
+          <div class="rounded-2xl overflow-hidden border border-white/20 mb-4 bg-black/30 flex justify-center">
+            <img src="${card.photoUrl}" alt="Detail fotky" class="max-h-72 w-auto object-contain" />
+          </div>
+        ` : ''}
+        <p class="font-editorial text-2xl sm:text-3xl font-semibold text-white leading-snug">
+          „${escapeHtml(card.text)}“
+        </p>
+      `;
+    }
+
+    function closeDetailModal() {
+      state.activeDetailCardId = null;
+      document.getElementById('detail-modal').classList.add('hidden');
+    }
+
+    // =========================================================================
+    // 7. SPUŠTĚNÍ EVENT LISTENERŮ A AUTHENTIZACE
+    // =========================================================================
+    function bindUIEvents() {
+      // VIP Gate formulář (heslo: trululu)
+      const vipGate = document.getElementById('vip-gate');
+      if (state.unlocked) {
+        vipGate.classList.add('hidden');
+      }
+
+      // Předvybrat uloženou roli v rádiu
+      const radioToSelect = document.querySelector(`input[name="vip-queen"][value="${state.currentRole}"]`);
+      if (radioToSelect) radioToSelect.checked = true;
+
+      document.getElementById('vip-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const entered = document.getElementById('vip-password').value.trim().toLowerCase();
+        const selectedRole = document.querySelector('input[name="vip-queen"]:checked')?.value || 'martinka';
+
+        if (entered === SECRET_PASSWORD) {
+          state.unlocked = true;
+          state.currentRole = selectedRole;
+          state.activeBoard = selectedRole;
+          localStorage.setItem('dq_trululu_unlocked', 'true');
+          localStorage.setItem('dq_queen_role', selectedRole);
+          syncRoleAndBoardUI();
+          renderBoard();
+          vipGate.classList.add('opacity-0');
+          setTimeout(() => vipGate.classList.add('hidden'), 400);
+          showToast(`Vítej na své horské nástěnce, ${getQueenDisplayName(selectedRole)} 👑✨`);
+        } else {
+          document.getElementById('vip-error').classList.remove('hidden');
+        }
+      });
+
+      // Rychlé přepnutí mezi Martinkou a Barunkou v horní liště
+      document.getElementById('quick-switch-role-btn').addEventListener('click', () => {
+        state.currentRole = state.currentRole === 'martinka' ? 'barunka' : 'martinka';
+        localStorage.setItem('dq_queen_role', state.currentRole);
+        syncRoleAndBoardUI();
+        showToast(`Přepnuto na: 👑 ${getQueenDisplayName(state.currentRole)}`);
+      });
+
+      // Zamknutí / Odhlášení zpět na VIP obrazovku
+      document.getElementById('lock-board-btn').addEventListener('click', () => {
+        state.unlocked = false;
+        localStorage.removeItem('dq_trululu_unlocked');
+        document.getElementById('vip-password').value = '';
+        document.getElementById('vip-error').classList.add('hidden');
+        vipGate.classList.remove('hidden', 'opacity-0');
+      });
+
+      // Přepínání 3 horských nástěnek (Martinka / Barunka / Trululu)
+      document.querySelectorAll('.board-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeBoard = btn.dataset.board;
+          syncRoleAndBoardUI();
+          renderBoard();
+        });
+      });
+
+      // Dvojklik kamkoliv na hory otevře přidání manifestace na aktuální nástěnku
+      const boardCanvas = document.getElementById('pinboard-canvas');
+      boardCanvas.addEventListener('dblclick', (e) => {
+        if (e.target.closest('.board-card')) return;
+        const xPct = Math.max(12, Math.min(88, (e.clientX / window.innerWidth) * 100));
+        const yPct = Math.max(18, Math.min(86, (e.clientY / window.innerHeight) * 100));
+        openAddModal({ x: Number(xPct.toFixed(1)), y: Number(yPct.toFixed(1)) });
+      });
+
+      // Tlačítko "+ Připnout sen"
+      document.getElementById('open-add-modal-btn').addEventListener('click', () => openAddModal(null));
+      document.getElementById('close-add-modal').addEventListener('click', closeAddModal);
+      document.getElementById('cancel-add-btn').addEventListener('click', closeAddModal);
+
+      // Výběr barvy špendlíku
+      document.querySelectorAll('.pin-choice').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedPinColor = btn.dataset.pin;
+          document.querySelectorAll('.pin-choice').forEach(b => {
+            b.classList.remove('ring-2', 'ring-white', 'scale-110');
+            b.classList.add('opacity-80');
+          });
+          btn.classList.add('ring-2', 'ring-white', 'scale-110');
+          btn.classList.remove('opacity-80');
+        });
+      });
+
+      // Zpracování nahrání fotky
+      const photoInput = document.getElementById('card-photo-input');
+      photoInput.addEventListener('change', async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        try {
+          const dataUrl = await compressImageToDataUrl(file);
+          state.uploadedPhotoDataUrl = dataUrl;
+          document.getElementById('photo-preview-img').src = dataUrl;
+          document.getElementById('photo-preview-wrap').classList.remove('hidden');
+          document.getElementById('remove-photo-btn').classList.remove('hidden');
+        } catch (err) {
+          console.error('Chyba při zpracování obrázku:', err);
+          showToast('Nepodařilo se načíst obrázek 😕');
+        }
+      });
+
+      document.getElementById('remove-photo-btn').addEventListener('click', () => {
+        state.uploadedPhotoDataUrl = null;
+        photoInput.value = '';
+        document.getElementById('photo-preview-wrap').classList.add('hidden');
+        document.getElementById('remove-photo-btn').classList.add('hidden');
+      });
+
+      // Odeslání formuláře nové manifestace
+      document.getElementById('add-card-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const submitBtn = document.getElementById('submit-card-btn');
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Připínám... ✨';
+
+        try {
+          const targetBoard = document.getElementById('card-board-target').value;
+          const author = document.getElementById('card-author').value;
+          const category = document.getElementById('card-category').value;
+          const text = document.getElementById('card-text').value.trim();
+          const style = document.querySelector('input[name="card-style"]:checked')?.value || 'polaroid';
+          const isTrululu = targetBoard === 'trululu';
+
+          const x = state.pendingCoords ? state.pendingCoords.x : Number((22 + Math.random() * 56).toFixed(1));
+          const y = state.pendingCoords ? state.pendingCoords.y : Number((28 + Math.random() * 44).toFixed(1));
+          const tilt = Number(((Math.random() - 0.5) * 7).toFixed(1));
+
+          await createNewManifestation({
+            board: targetBoard,
+            author,
+            category,
+            text,
+            style,
+            pinColor: state.selectedPinColor,
+            photoUrl: state.uploadedPhotoDataUrl || '',
+            x,
+            y,
+            tilt,
+            manifested: isTrululu,
+            fulfilledBy: isTrululu ? author : '',
+            fulfilledAt: isTrululu ? new Date().toLocaleDateString('cs-CZ') : '',
+            createdAt: Date.now()
+          });
+
+          // Přepnout pohled na nástěnku, kam byla karta přidána
+          state.activeBoard = targetBoard;
+          syncRoleAndBoardUI();
+          closeAddModal();
+
+          if (isTrululu) {
+            triggerConfetti();
+            showToast('Splněný sen připnut do Trululu! 🥂✨');
+          } else {
+            showToast(`Sen připnut na nástěnku ${getQueenDisplayName(targetBoard)}! 📌✨`);
+          }
+        } catch (err) {
+          console.error('Chyba při ukládání manifestace:', err);
+          showToast('Chyba při ukládání, zkus to znovu.');
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Připnout na hory 📌';
+        }
+      });
+
+      // Detail modal tlačítka
+      document.getElementById('close-detail-modal').addEventListener('click', closeDetailModal);
+
+      document.getElementById('toggle-manifested-btn').addEventListener('click', () => {
+        if (state.activeDetailCardId) toggleCardTrululu(state.activeDetailCardId);
+      });
+
+      document.getElementById('delete-card-btn').addEventListener('click', () => {
+        if (state.activeDetailCardId) deleteManifestation(state.activeDetailCardId);
+      });
+
+      document.getElementById('start-edit-text-btn').addEventListener('click', () => {
+        const card = state.cards.find(c => c.id === state.activeDetailCardId);
+        if (!card) return;
+        document.getElementById('detail-edit-textarea').value = card.text;
+        document.getElementById('detail-edit-box').classList.remove('hidden');
+        document.getElementById('detail-edit-textarea').focus();
+      });
+
+      document.getElementById('cancel-edit-text-btn').addEventListener('click', () => {
+        document.getElementById('detail-edit-box').classList.add('hidden');
+      });
+
+      document.getElementById('save-edit-text-btn').addEventListener('click', async () => {
+        const newText = document.getElementById('detail-edit-textarea').value.trim();
+        if (!newText || !state.activeDetailCardId) return;
+        document.getElementById('detail-edit-box').classList.add('hidden');
+        await updateManifestationText(state.activeDetailCardId, newText);
+      });
+
+      // Čistý pohled (Skrýt lištu)
+      const navbar = document.getElementById('top-navbar');
+      const hint = document.getElementById('board-hint');
+      const restoreBtn = document.getElementById('restore-ui-btn');
+
+      document.getElementById('clean-view-btn').addEventListener('click', () => {
+        navbar.classList.add('opacity-0', 'pointer-events-none', '-translate-y-6');
+        hint.classList.add('opacity-0');
+        restoreBtn.classList.remove('hidden');
+      });
+
+      restoreBtn.addEventListener('click', () => {
+        navbar.classList.remove('opacity-0', 'pointer-events-none', '-translate-y-6');
+        hint.classList.remove('opacity-0');
+        restoreBtn.classList.add('hidden');
+      });
+    }
+
+    // =========================================================================
+    // 8. BOOTSTRAP APLIKACE A FIREBASE AUTH
+    // =========================================================================
+    async function initApp() {
+      generateStars();
+      syncRoleAndBoardUI();
+      bindUIEvents();
+
+      try {
+        if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+          const firebaseConfig = JSON.parse(__firebase_config);
+          const app = initializeApp(firebaseConfig);
+          db = getFirestore(app);
+          auth = getAuth(app);
+
+          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+            await signInWithCustomToken(auth, __initial_auth_token);
+          } else {
+            await signInAnonymously(auth);
+          }
+
+          onAuthStateChanged(auth, (user) => {
+            if (user) {
+              currentUser = user;
+              subscribeToRealtimeData();
+            }
+          });
+        } else {
+          state.cards = STARTER_CARDS.map((c, idx) => ({ id: 'sample-' + idx, ...c }));
+          renderBoard();
+        }
+      } catch (err) {
+        console.error('Chyba inicializace Firebase:', err);
+        state.cards = STARTER_CARDS.map((c, idx) => ({ id: 'sample-' + idx, ...c }));
+        renderBoard();
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
